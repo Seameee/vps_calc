@@ -13,7 +13,7 @@ import {
   CACHE_TTL_MS,
   REQUEST_TIMEOUT_MS,
 } from '@/utils/constants';
-import { validateRate, extractSupportedRates } from '@/utils/currency';
+import { extractSupportedRates } from '@/utils/currency';
 
 const ENDPOINTS = [
   { name: 'open-er' as const, url: 'https://open.er-api.com/v6/latest/' },
@@ -107,80 +107,72 @@ export function useExchangeRate(base: CurrencyCode = 'USD'): UseExchangeRateRetu
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const mountedRef = useRef(true);
+  const activeRequest = useRef<AbortController | null>(null);
 
   const fetchRates = useCallback(async () => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    const isCurrent = () => activeRequest.current === controller;
+
+    // Batch the initial updates after the effect and allow cleanup to cancel queued work.
+    await Promise.resolve();
+    if (!isCurrent()) return;
     setLoading(true);
     setError(null);
 
-    const abortController = new AbortController();
-    const timeoutId = setTimeout(() => abortController.abort(), REQUEST_TIMEOUT_MS);
-
-    // 1. 先查缓存
-    const cached = getCachedRates(base);
-    if (cached) {
-      if (!mountedRef.current) return;
-      clearTimeout(timeoutId);
+    const publish = (rates: RateMap, source: ExchangeRateData['source']) => {
       setData({
-        rates: cached,
-        source: 'cache',
-        isFallback: false,
+        rates,
+        source,
+        isFallback: source === 'fallback',
         lastUpdated: new Date(),
         baseCode: base,
       });
-      setLoading(false);
-      return;
-    }
-
-    // 2. 级联请求 API
-    for (const endpoint of ENDPOINTS) {
-      try {
-        const rates = await fetchFromEndpoint(endpoint, base, abortController.signal);
-        if (!mountedRef.current) return;
-        clearTimeout(timeoutId);
-
-        setCachedRates(base, rates);
-        setData({
-          rates,
-          source: endpoint.name,
-          isFallback: false,
-          lastUpdated: new Date(),
-          baseCode: base,
-        });
-        setLoading(false);
+    };
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const cached = getCachedRates(base);
+      if (cached) {
+        publish(cached, 'cache');
         return;
-      } catch (err) {
-        console.warn(`[useExchangeRate] Endpoint "${endpoint.name}" failed:`, err);
+      }
+
+      for (const endpoint of ENDPOINTS) {
+        try {
+          const rates = await fetchFromEndpoint(endpoint, base, controller.signal);
+          if (!isCurrent()) return;
+          setCachedRates(base, rates);
+          publish(rates, endpoint.name);
+          return;
+        } catch (err) {
+          if (!isCurrent()) return;
+          if (controller.signal.aborted) break;
+          console.warn(`[useExchangeRate] Endpoint "${endpoint.name}" failed:`, err);
+        }
+      }
+
+      const fallback = FALLBACK_RATES[base];
+      if (fallback) {
+        console.warn('[useExchangeRate] All APIs failed, using hardcoded fallback');
+        publish(fallback, 'fallback');
+      } else {
+        setError(new ApiError('Unable to fetch exchange rates from any source', 'unknown'));
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      if (isCurrent()) {
+        activeRequest.current = null;
+        setLoading(false);
       }
     }
-
-    // 3. 所有 API 失败 → fallback
-    clearTimeout(timeoutId);
-
-    if (!mountedRef.current) return;
-
-    const fallback = FALLBACK_RATES[base];
-    if (fallback) {
-      console.warn('[useExchangeRate] All APIs failed, using hardcoded fallback');
-      setData({
-        rates: fallback as RateMap,
-        source: 'fallback',
-        isFallback: true,
-        lastUpdated: new Date(),
-        baseCode: base,
-      });
-    } else {
-      setError(new ApiError('Unable to fetch exchange rates from any source', 'unknown'));
-    }
-
-    setLoading(false);
   }, [base]);
 
   useEffect(() => {
-    mountedRef.current = true;
-    fetchRates();
+    void fetchRates();
     return () => {
-      mountedRef.current = false;
+      activeRequest.current?.abort();
+      activeRequest.current = null;
     };
   }, [fetchRates]);
 

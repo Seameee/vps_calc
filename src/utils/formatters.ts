@@ -1,7 +1,7 @@
 /**
  * 格式化货币金额
  */
-export function formatCurrency(amount: number, _currency: string): string {
+export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('zh-CN', {
     style: 'decimal',
     minimumFractionDigits: 2,

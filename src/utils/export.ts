@@ -194,6 +194,6 @@ export async function copyImageToClipboard(dataUrl: string): Promise<void> {
       throw new Error('浏览器不支持复制图片到剪贴板');
     }
   } catch (error) {
-    throw new Error('复制图片失败: ' + (error instanceof Error ? error.message : String(error)));
+    throw new Error('复制图片失败: ' + (error instanceof Error ? error.message : String(error)), { cause: error });
   }
 }

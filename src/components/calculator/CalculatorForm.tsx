@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { GlassSelect } from '@/components/ui/glass-select';
 import { Toggle } from '@/components/ui/toggle';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/components/layout/ThemeProvider';
+import { useTheme } from '@/components/layout/useTheme';
 
 interface CalculatorFormProps {
   inputs: VPSInputs;
