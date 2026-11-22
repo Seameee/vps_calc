@@ -121,7 +121,7 @@ vps_calc/
 ## API 依赖
 
 - **汇率 API**: `https://open.er-api.com/v6/latest/{base}`（免费，无需 Key）
-- **背景图 API**: `https://api.seaya.link/daily/`（每日一图）
+- **背景图 API**: `https://api.seaya.link/api/v1/daily/file`（每日一图）
 
 ## 浏览器兼容性
 

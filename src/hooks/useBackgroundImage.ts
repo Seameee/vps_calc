@@ -15,43 +15,53 @@ export function useBackgroundImage(): UseBackgroundImageReturn {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const mountedRef = useRef(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestIdRef = useRef(0);
 
-  const loadImage = useCallback(() => {
-    setStatus('loading');
+  const beginLoad = useCallback(() => {
+    const requestId = ++requestIdRef.current;
+    const isCurrentRequest = () => mountedRef.current && requestIdRef.current === requestId;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
 
+    if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      if (!mountedRef.current) return;
+      if (!isCurrentRequest()) return;
       setStatus('error');
       setImageUrl(null);
     }, BG_TIMEOUT_MS);
 
     img.onload = () => {
-      if (!mountedRef.current) return;
+      if (!isCurrentRequest()) return;
       if (timerRef.current) clearTimeout(timerRef.current);
       setStatus('loaded');
       setImageUrl(BG_API_URL);
     };
 
     img.onerror = () => {
-      if (!mountedRef.current) return;
+      if (!isCurrentRequest()) return;
       if (timerRef.current) clearTimeout(timerRef.current);
       setStatus('error');
       setImageUrl(null);
     };
 
+    // This image is only used as a CSS background; CORS access is not required.
     img.src = BG_API_URL;
   }, []);
 
+  const retry = useCallback(() => {
+    setStatus('loading');
+    setImageUrl(null);
+    beginLoad();
+  }, [beginLoad]);
+
   useEffect(() => {
     mountedRef.current = true;
-    loadImage();
+    beginLoad();
     return () => {
       mountedRef.current = false;
+      requestIdRef.current += 1;
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [loadImage]);
+  }, [beginLoad]);
 
-  return { status, imageUrl, retry: loadImage };
+  return { status, imageUrl, retry };
 }

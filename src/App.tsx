@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import type { VPSInputs } from '@/types/calculator';
 import { useCalculator } from '@/hooks/useCalculator';
 import { ApiErrorBoundary } from '@/components/layout/ApiErrorBoundary';
@@ -9,7 +9,6 @@ import { ThemeProvider } from '@/components/layout/ThemeProvider';
 import { CalculatorForm } from '@/components/calculator/CalculatorForm';
 import { ResultPanel } from '@/components/calculator/ResultPanel';
 import { TradePostPanel } from '@/components/trade-post/TradePostPanel';
-import { CURRENCY_SYMBOLS } from '@/utils/constants';
 
 const STORAGE_KEY = 'vps-calc-inputs-v1';
 

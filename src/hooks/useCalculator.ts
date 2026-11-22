@@ -21,7 +21,10 @@ export function useCalculator(inputs: VPSInputs): CalculatorResult {
     const dailyPrice = calculateDailyPrice(inputs.renewalPrice, inputs.billingCycle, now);
     const remainingValue = dailyPrice * remainingDays;
 
-    const rates = (rateData?.rates ?? (FALLBACK_RATES[inputs.billingCurrency] as RateMap)) as RateMap;
+    const rates =
+      rateData?.baseCode === inputs.billingCurrency
+        ? rateData.rates
+        : (FALLBACK_RATES[inputs.billingCurrency] as RateMap);
     const convertedValue = convertCurrency(
       remainingValue,
       inputs.billingCurrency,
