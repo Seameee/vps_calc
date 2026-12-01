@@ -3,7 +3,7 @@ import { useBackgroundImage } from '@/hooks/useBackgroundImage';
 /**
  * 背景组件
  *
- * 从 API 加载每日背景图，失败时使用 CSS 渐变降级，
+ * 配置 API 时加载背景图；未配置或加载失败时使用 CSS 渐变，
  * 叠加遮罩确保文字可读性。遮罩颜色跟随主题切换。
  * 
  * 使用双层背景避免加载过程中的闪烁：
@@ -27,7 +27,7 @@ export function Background() {
       <div
         className="absolute inset-0 transition-opacity duration-1000 ease-out"
         style={{
-          backgroundImage: isLoaded ? `url(${imageUrl})` : 'none',
+          backgroundImage: isLoaded ? `url(${JSON.stringify(imageUrl)})` : 'none',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',

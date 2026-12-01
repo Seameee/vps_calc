@@ -1,17 +1,17 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { UseBackgroundImageReturn } from '@/types/background';
+import type { BackgroundStatus, UseBackgroundImageReturn } from '@/types/background';
 import { BG_API_URL, BG_TIMEOUT_MS } from '@/utils/constants';
 
 /**
  * 背景图加载 Hook
  *
- * - 组件挂载时自动加载背景图
+ * - 仅配置了背景图 URL 时才发起请求
  * - 加载成功/失败均更新状态
  * - 支持手动重试
  * - 自动清理：组件卸载时取消挂起的加载
  */
 export function useBackgroundImage(): UseBackgroundImageReturn {
-  const [status, setStatus] = useState<import('@/types/background').BackgroundStatus>('loading');
+  const [status, setStatus] = useState<BackgroundStatus>(BG_API_URL ? 'loading' : 'disabled');
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const mountedRef = useRef(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,12 +48,14 @@ export function useBackgroundImage(): UseBackgroundImageReturn {
   }, []);
 
   const retry = useCallback(() => {
+    if (!BG_API_URL) return;
     setStatus('loading');
     setImageUrl(null);
     beginLoad();
   }, [beginLoad]);
 
   useEffect(() => {
+    if (!BG_API_URL) return;
     mountedRef.current = true;
     beginLoad();
     return () => {

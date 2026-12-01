@@ -15,7 +15,7 @@
 - **交易帖生成**：一键生成 Markdown / 纯文本格式交易帖，支持导出为图片
 - **溢价/折价计算**：支持设置溢价或折价，自动汇总到最终价值
 - **响应式布局**：完美适配桌面端、平板和移动端
-- **Glassmorphism 设计**：毛玻璃 UI + 每日背景图，视觉效果出众
+- **Glassmorphism 设计**：毛玻璃界面，默认使用随主题变化的渐变，可选自定义背景图
 - **主题切换**：支持深色/浅色/自动模式
 - **表单持久化**：输入内容自动保存到 localStorage
 
@@ -118,10 +118,22 @@ vps_calc/
 └── package.json
 ```
 
+## 配置自定义背景图（可选）
+
+默认不配置背景图 API，页面直接显示主题渐变，不发送图片请求。要启用背景图，在项目根目录的 `.env.local` 中设置：
+
+```dotenv
+VITE_BG_API_URL=https://images.example.com/daily.webp
+```
+
+- **Vercel**：在项目的 **Settings → Environment Variables** 中添加 `VITE_BG_API_URL`，选择需要生效的环境（例如 Production），然后重新部署。
+- **本地**：修改后重启开发服务器；静态部署需要重新运行 `npm run build`。
+- URL 应当直接返回浏览器可显示的图片，而非 JSON；生产环境请使用 HTTPS。构建只把该 URL 的来源加入外部图片白名单，重定向到未获允许的外部来源会被阻止。请求失败时仍显示主题渐变。
+- 此值会公开在前端构建产物中，请勿填入密钥或其他凭据。留空或删除变量即可关闭背景图。
+
 ## API 依赖
 
 - **汇率 API**: `https://open.er-api.com/v6/latest/{base}`（免费，无需 Key）
-- **背景图 API**: `https://api.seaya.link/api/v1/daily/file`（每日一图）
 
 ## 浏览器兼容性
 
