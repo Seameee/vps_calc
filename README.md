@@ -104,6 +104,14 @@ wrangler pages deploy dist --project-name=vps-calc
 2. 添加 `VITE_BG_API_URL`，值填图片的 HTTPS 地址。正式站点选择 **Production**。
 3. 保存后重新部署。环境变量不会改变已部署的版本。
 
+#### Netlify
+
+1. 进入项目的 **Project configuration → Environment variables**。
+2. 添加 `VITE_BG_API_URL`，值填图片的 HTTPS 地址。变量范围保留默认值，或选 **Builds**；只想在正式站点使用时，只给 **Production** 设置值。
+3. 保存后到 **Deploys** 触发一次新的构建。
+
+如果是手动上传 `dist/`，按下面的本地方法配置并重新构建。后台变量不会写进已经生成的文件。
+
 #### 本地开发
 
 在项目根目录的 `.env.local` 中填入图片地址（模板见 [`.env.example`](.env.example)）：
