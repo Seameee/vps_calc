@@ -94,6 +94,20 @@ wrangler pages deploy dist --project-name=vps-calc
 2. 将 `dist/` 目录中的文件上传到任意静态托管服务（Nginx、Apache、对象存储等）
 3. 确保配置所有路由重定向到 `index.html`（SPA 路由）
 
+### 自定义背景图
+
+不设置 `VITE_BG_API_URL` 或将它留空，页面就只显示主题渐变，不请求背景图。图片加载失败时也会显示渐变。
+
+**本地开发：**在项目根目录创建 `.env.local`，可参考 [`.env.example`](.env.example)。填入图片地址后重启开发服务器。自行构建部署时，重新运行 `npm run build`。
+
+```dotenv
+VITE_BG_API_URL=https://images.example.com/daily.webp
+```
+
+**Vercel：**在项目的 **Settings → Environment Variables** 添加 `VITE_BG_API_URL`，选中需要生效的环境（正式站点选 **Production**），保存后重新部署。
+
+地址须直接返回图片，不能返回 JSON。正式站点请用 HTTPS；如果接口跳转到其他来源，直接填写最终的图片地址。这个值会写入前端构建产物，不要在 URL 中放密钥。
+
 ## 项目结构
 
 ```
@@ -117,19 +131,6 @@ vps_calc/
 ├── tsconfig.json
 └── package.json
 ```
-
-## 配置自定义背景图（可选）
-
-默认不配置背景图 API，页面直接显示主题渐变，不发送图片请求。要启用背景图，在项目根目录的 `.env.local` 中设置：
-
-```dotenv
-VITE_BG_API_URL=https://images.example.com/daily.webp
-```
-
-- **Vercel**：在项目的 **Settings → Environment Variables** 中添加 `VITE_BG_API_URL`，选择需要生效的环境（例如 Production），然后重新部署。
-- **本地**：修改后重启开发服务器；静态部署需要重新运行 `npm run build`。
-- URL 应当直接返回浏览器可显示的图片，而非 JSON；生产环境请使用 HTTPS。构建只把该 URL 的来源加入外部图片白名单，重定向到未获允许的外部来源会被阻止。请求失败时仍显示主题渐变。
-- 此值会公开在前端构建产物中，请勿填入密钥或其他凭据。留空或删除变量即可关闭背景图。
 
 ## API 依赖
 
