@@ -96,13 +96,13 @@ wrangler pages deploy dist --project-name=vps-calc
 
 ### 自定义背景图
 
-在构建前设置 `VITE_BG_API_URL` 可以更换背景。变量留空或未设置时，页面使用内置渐变，不请求图片。图片加载失败时也会回退到渐变。
+在构建前设置 `VITE_BG_API_URL` 可以更换背景。变量留空或未设置时，页面使用内置渐变背景。
 
 #### Vercel
 
 1. 进入项目的 **Settings → Environment Variables**。
 2. 添加 `VITE_BG_API_URL`，值填图片的 HTTPS 地址。正式站点选择 **Production**。
-3. 保存后重新部署。环境变量不会改变已部署的版本。
+3. 保存后重新部署。
 
 #### Netlify
 
