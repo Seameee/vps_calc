@@ -20,10 +20,18 @@ export interface OpenErApiResponse {
   'error-type'?: 'unsupported-code' | 'malformed-request' | 'invalid-key' | 'quota-reached';
 }
 
+/** Frankfurter API 原始响应（欧洲央行参考汇率，无 Key） */
+export interface FrankfurterApiResponse {
+  amount: number;
+  base: CurrencyCode;
+  date: string;
+  rates: RateMap;
+}
+
 /** 汇率 Hook 返回的数据结构 */
 export interface ExchangeRateData {
   rates: RateMap;
-  source: 'cache' | 'open-er' | 'exchange-rate-api' | 'fallback';
+  source: 'cache' | 'open-er' | 'exchange-rate-api' | 'frankfurter' | 'fallback';
   isFallback: boolean;
   lastUpdated: Date;
   baseCode: CurrencyCode;

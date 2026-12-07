@@ -150,7 +150,13 @@ vps_calc/
 
 ## API 依赖
 
-- **汇率 API**: `https://open.er-api.com/v6/latest/{base}`（免费，无需 Key）
+汇率按下列顺序尝试，前一个源失败或超时后自动降级（每个源独立 5 秒超时）：
+
+1. `https://open.er-api.com/v6/latest/{base}`（免费，无需 Key）
+2. `https://api.exchangerate-api.com/v4/latest/{base}`（免费，无需 Key）
+3. `https://api.frankfurter.dev/v1/latest?base={base}`（欧洲央行参考汇率，免费，无需 Key）
+
+成功结果写入 localStorage 并缓存 1 小时；三个源全部失败时退回内置硬编码汇率。
 
 ## 浏览器兼容性
 

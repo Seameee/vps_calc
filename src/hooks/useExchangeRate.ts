@@ -4,6 +4,7 @@ import type {
   ExchangeRateData,
   UseExchangeRateReturn,
   OpenErApiResponse,
+  FrankfurterApiResponse,
   RateMap,
 } from '@/types/currency';
 import { ApiError } from '@/types/error';
@@ -15,9 +16,67 @@ import {
 } from '@/utils/constants';
 import { extractSupportedRates } from '@/utils/currency';
 
-const ENDPOINTS = [
-  { name: 'open-er' as const, url: 'https://open.er-api.com/v6/latest/' },
-  { name: 'exchange-rate-api' as const, url: 'https://api.exchangerate-api.com/v4/latest/' },
+type RateParser = (payload: unknown, base: CurrencyCode) => RateMap;
+
+interface RateEndpoint {
+  name: Exclude<ExchangeRateData['source'], 'cache' | 'fallback'>;
+  url: string;
+  parse: RateParser;
+}
+
+/** Open ER 与 ExchangeRate-API v4 共用同一响应结构 */
+function parseOpenErPayload(payload: unknown, base: CurrencyCode): RateMap {
+  const data = payload as OpenErApiResponse;
+  if (!data || typeof data !== 'object') {
+    throw new ApiError('Invalid response structure: body is not an object', 'parse_error');
+  }
+
+  if (data.result === 'error') {
+    throw new ApiError(
+      `API error: ${data['error-type'] ?? 'unknown'}`,
+      'api_error',
+      undefined,
+      data['error-type'],
+    );
+  }
+
+  if (!data.rates || typeof data.rates !== 'object') {
+    throw new ApiError('Invalid response structure: rates missing', 'parse_error');
+  }
+
+  // 只提取支持的货币，避免某些高汇率货币（如 VES）导致验证失败
+  // SAFETY: rates 来自 JSON.parse，键名为货币代码但形状无法静态保证，交由 extractSupportedRates 逐项校验
+  return extractSupportedRates(data.rates as unknown as Record<string, unknown>, base);
+}
+
+/** Frankfurter 响应：{ amount, base, date, rates: { CNY: 7.2, ... } } */
+function parseFrankfurterPayload(payload: unknown, base: CurrencyCode): RateMap {
+  const data = payload as FrankfurterApiResponse;
+  if (!data || typeof data !== 'object' || !data.rates || typeof data.rates !== 'object') {
+    throw new ApiError('Invalid response structure: rates missing', 'parse_error');
+  }
+
+  // SAFETY: 同上，Frankfurter 的 rates 也是未校验 JSON，仅按货币代码白名单提取
+  return extractSupportedRates(data.rates as unknown as Record<string, unknown>, base);
+}
+
+const ENDPOINTS: RateEndpoint[] = [
+  {
+    name: 'open-er',
+    url: 'https://open.er-api.com/v6/latest/',
+    parse: parseOpenErPayload,
+  },
+  {
+    name: 'exchange-rate-api',
+    url: 'https://api.exchangerate-api.com/v4/latest/',
+    parse: parseOpenErPayload,
+  },
+  {
+    // 备用源：欧洲央行参考汇率，与上面两家数据源完全独立，无需 Key、无配额限制
+    name: 'frankfurter',
+    url: 'https://api.frankfurter.dev/v1/latest?base=',
+    parse: parseFrankfurterPayload,
+  },
 ];
 
 function getCachedRates(base: CurrencyCode): RateMap | null {
@@ -46,45 +105,62 @@ function setCachedRates(base: CurrencyCode, rates: RateMap): void {
   }
 }
 
+/**
+ * 给单个源的请求套上独立超时，并跟随外层 signal（组件卸载或重新请求）取消。
+ * 每个源独立计时，避免前一个源卡死时把后面的备用源一起拖到过期。
+ */
+function withRequestTimeout(outerSignal: AbortSignal): { signal: AbortSignal; cleanup: () => void } {
+  const controller = new AbortController();
+  const onOuterAbort = () => controller.abort(outerSignal.reason);
+
+  if (outerSignal.aborted) {
+    onOuterAbort();
+  } else {
+    outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+  }
+
+  const timer = setTimeout(
+    () => controller.abort(new DOMException('Request timed out', 'TimeoutError')),
+    REQUEST_TIMEOUT_MS,
+  );
+
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      outerSignal.removeEventListener('abort', onOuterAbort);
+    },
+  };
+}
+
 async function fetchFromEndpoint(
-  endpoint: (typeof ENDPOINTS)[number],
+  endpoint: RateEndpoint,
   base: CurrencyCode,
   signal: AbortSignal,
 ): Promise<RateMap> {
-  const response = await fetch(`${endpoint.url}${base}`, {
-    signal,
-    headers: { Accept: 'application/json' },
-  });
+  const { signal: requestSignal, cleanup } = withRequestTimeout(signal);
 
-  if (!response.ok) {
-    throw new ApiError(`HTTP ${response.status}`, 'http_error', response.status);
+  try {
+    const response = await fetch(`${endpoint.url}${base}`, {
+      signal: requestSignal,
+      headers: { Accept: 'application/json' },
+    });
+
+    if (!response.ok) {
+      throw new ApiError(`HTTP ${response.status}`, 'http_error', response.status);
+    }
+
+    return endpoint.parse(await response.json(), base);
+  } finally {
+    cleanup();
   }
-
-  const data: OpenErApiResponse = await response.json();
-
-  if (data.result === 'error') {
-    throw new ApiError(
-      `API error: ${data['error-type'] ?? 'unknown'}`,
-      'api_error',
-      undefined,
-      data['error-type'],
-    );
-  }
-
-  if (!data.rates || typeof data.rates !== 'object') {
-    throw new ApiError('Invalid response structure: rates missing', 'parse_error');
-  }
-
-  // 只提取支持的货币，避免某些高汇率货币（如 VES）导致验证失败
-  const rates = extractSupportedRates(data.rates as unknown as Record<string, unknown>, base);
-  return rates;
 }
 
 /**
  * useExchangeRate
  *
  * 获取实时汇率数据，支持：
- * - 多 API 源级联降级（Open ER → ExchangeRate-API → 硬编码 fallback）
+ * - 多 API 源级联降级（Open ER → ExchangeRate-API → Frankfurter → 硬编码 fallback）
  * - localStorage 缓存（1 小时 TTL）
  * - AbortController 请求取消与组件卸载自动清理
  * - 手动 refetch
@@ -130,7 +206,6 @@ export function useExchangeRate(base: CurrencyCode = 'USD'): UseExchangeRateRetu
         baseCode: base,
       });
     };
-    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
       const cached = getCachedRates(base);
       if (cached) {
@@ -160,7 +235,6 @@ export function useExchangeRate(base: CurrencyCode = 'USD'): UseExchangeRateRetu
         setError(new ApiError('Unable to fetch exchange rates from any source', 'unknown'));
       }
     } finally {
-      clearTimeout(timeoutId);
       if (isCurrent()) {
         activeRequest.current = null;
         setLoading(false);
