@@ -1,0 +1,24 @@
+# Netlify headers. The policy lives here rather than in a <meta> tag because
+# `frame-ancestors` is defined to be ignored when delivered from meta — the app
+# was shipping it there and the browser logged exactly that warning, so clickjacking
+# protection never actually applied. index.html keeps a <meta> copy of the
+# remaining directives as a fallback for hosts that do not read this file; the
+# browser intersects the two, so keep them in sync.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://api.seaya.link; connect-src 'self' https://open.er-api.com https://api.exchangerate-api.com https://api.frankfurter.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+
+# Vite emits content-hashed filenames, so these can never be stale.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The shell must revalidate so a deploy is visible immediately.
+/
+  Cache-Control: public, max-age=0, must-revalidate

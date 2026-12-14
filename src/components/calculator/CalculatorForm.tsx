@@ -110,7 +110,7 @@ export function CalculatorForm({ inputs, onChange }: CalculatorFormProps) {
         {/* 配置信息 */}
         <div className="border-t border-white/10 pt-3">
           <h3 className="mb-3 text-sm font-medium text-white/70">配置信息</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="cpu">CPU</Label>
               <Input

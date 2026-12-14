@@ -8,28 +8,22 @@
     <meta http-equiv="Content-Security-Policy" content="
       default-src 'self';
       script-src 'self' 'unsafe-inline';
-      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-      font-src 'self' https://fonts.gstatic.com;
-      img-src 'self' data: blob:;
-      connect-src 'self' https://open.er-api.com https://api.exchangerate-api.com;
-      frame-ancestors 'none';
+      style-src 'self' 'unsafe-inline';
+      font-src 'self';
+      img-src 'self' data: blob: https://api.seaya.link;
+      connect-src 'self' https://open.er-api.com https://api.exchangerate-api.com https://api.frankfurter.dev;
       base-uri 'self';
       form-action 'none';
     " />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Self-hosted Inter (Latin variable subset). No third-party font request:
+         the CSS is in the bundle and the font is same-origin. -->
     <link
       rel="preload"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
+      href="/fonts/inter-latin-wght.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Open Graph -->

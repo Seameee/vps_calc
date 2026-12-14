@@ -149,7 +149,7 @@ export function TradePostPanel({ inputs, result }: TradePostPanelProps) {
       </div>
 
       {/* 源码预览 */}
-      <pre className="max-h-64 overflow-auto rounded-xl border border-white/10 bg-black/30 p-3 text-sm leading-relaxed text-white/80">
+      <pre tabIndex={0} className="max-h-64 overflow-auto rounded-xl border border-white/10 bg-black/30 p-3 text-sm leading-relaxed text-white/80">
         {content}
       </pre>
 
