@@ -178,7 +178,7 @@ export function GlassSelect({ id, value, onChange, options, placeholder, classNa
         aria-haspopup="listbox"
         className={cn(
           'flex h-11 w-full items-center justify-between rounded-lg border border-white/[0.12] bg-white/[0.06] px-3',
-          'text-sm text-white/95 transition-all focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20',
+          'text-sm text-white/95 transition-[border-color,box-shadow] focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20',
           disabled && 'cursor-not-allowed opacity-50',
           isOpen && 'border-blue-400'
         )}

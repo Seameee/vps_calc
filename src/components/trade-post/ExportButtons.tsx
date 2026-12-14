@@ -143,7 +143,7 @@ export function ExportButtons({ contentRef, data }: ExportButtonsProps) {
         onClick={handleDownloadMarkdown}
         disabled={isExporting}
         className={cn(
-          'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200',
+          'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-200',
           'bg-gradient-to-r from-blue-400 to-purple-400 text-white',
           'shadow-[0_4px_6px_-1px_rgba(96,165,250,0.3)] hover:shadow-[0_10px_15px_-3px_rgba(96,165,250,0.4)] hover:brightness-110',
           'disabled:opacity-50 disabled:cursor-not-allowed'
@@ -163,7 +163,7 @@ export function ExportButtons({ contentRef, data }: ExportButtonsProps) {
           aria-expanded={dropdownOpen}
           aria-haspopup="menu"
           className={cn(
-            'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200',
+            'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-200',
             'bg-gradient-to-r from-blue-400 to-purple-400 text-white',
             'shadow-[0_4px_6px_-1px_rgba(96,165,250,0.3)] hover:shadow-[0_10px_15px_-3px_rgba(96,165,250,0.4)] hover:brightness-110',
             'disabled:opacity-50 disabled:cursor-not-allowed'

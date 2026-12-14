@@ -138,7 +138,7 @@ export function TradePostPanel({ inputs, result }: TradePostPanelProps) {
             onClick={handleCopyTitle}
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5',
-              'bg-white/10 text-xs font-medium text-white/95 transition-all hover:bg-white/20',
+              'bg-white/10 text-xs font-medium text-white/95 transition-colors hover:bg-white/20',
               titleCopied && 'bg-green-500/20 text-green-400 border-green-500/30'
             )}
           >
@@ -158,7 +158,7 @@ export function TradePostPanel({ inputs, result }: TradePostPanelProps) {
           onClick={handleCopy}
           className={cn(
             'inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2',
-            'bg-white/10 text-sm font-medium text-white/95 transition-all hover:bg-white/20',
+            'bg-white/10 text-sm font-medium text-white/95 transition-colors hover:bg-white/20',
             contentCopied && 'bg-green-500/20 text-green-400',
           )}
         >
@@ -169,7 +169,7 @@ export function TradePostPanel({ inputs, result }: TradePostPanelProps) {
           onClick={handleDownload}
           className={cn(
             'inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2',
-            'bg-white/10 text-sm font-medium text-white/95 transition-all hover:bg-white/20',
+            'bg-white/10 text-sm font-medium text-white/95 transition-colors hover:bg-white/20',
           )}
         >
           <Download className="h-4 w-4" />
@@ -184,7 +184,7 @@ export function TradePostPanel({ inputs, result }: TradePostPanelProps) {
           disabled={isExporting}
           className={cn(
             'inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2',
-            'bg-white/10 text-sm font-medium text-white/95 transition-all hover:bg-white/20',
+            'bg-white/10 text-sm font-medium text-white/95 transition-colors hover:bg-white/20',
             'disabled:cursor-not-allowed disabled:opacity-50'
           )}
         >
@@ -196,7 +196,7 @@ export function TradePostPanel({ inputs, result }: TradePostPanelProps) {
           disabled={isExporting}
           className={cn(
             'inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2',
-            'bg-white/10 text-sm font-medium text-white/95 transition-all hover:bg-white/20',
+            'bg-white/10 text-sm font-medium text-white/95 transition-colors hover:bg-white/20',
             copiedImage && 'bg-green-500/20 text-green-400',
             'disabled:cursor-not-allowed disabled:opacity-50'
           )}

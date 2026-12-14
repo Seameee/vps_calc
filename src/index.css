@@ -10,18 +10,42 @@
 @source "./**/*.{ts,tsx}";
 @plugin "@tailwindcss/forms";
 
-/* Self-hosted Inter, Latin subset only, one variable file for weights 100–900.
-   The unicode-range keeps it from claiming Chinese glyphs, so CJK always comes
-   from the platform face and never from a half-loaded fallback. */
+/* Self-hosted, subset to the characters this app renders (581 distinct glyphs,
+   66 kB per weight instead of the 7.6 MB original). MiSans is the same face the
+   other project uses, so both sites read alike.
+
+   unicode-range claims the full CJK block on purpose: a character that is not in
+   the subset simply falls through to the next family in the stack, which is the
+   platform CJK face. Text the user types (provider names, notes) is therefore
+   always system-rendered rather than showing a tofu box. */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'MiSans';
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/inter-latin-wght.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url('/fonts/misans-regular.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'MiSans';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('/fonts/misans-medium.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+/* Maple Mono is the coding face: printable ASCII and the punctuation around it.
+   A code span containing Chinese falls through to MiSans, then to the system
+   face, because the mono build ships no CJK. */
+@font-face {
+  font-family: 'Maple Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/maple-mono-regular.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
 }
 
 @layer base {
@@ -44,7 +68,15 @@
     --warning: #fbbf24;
     --error: #f87171;
     --radius: 24px;
-    --fallback-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    /* Mono stack for code spans and the trade-post preview. MiSans sits right
+       after Maple Mono because the mono build has no CJK and a Chinese line in a
+       <pre> must not jump to an unrelated system face. */
+    --font-mono: 'Maple Mono', 'MiSans', ui-monospace, SFMono-Regular, 'SF Mono',
+      Menlo, Consolas, 'Liberation Mono', monospace;
+    /* Neutral, not the old violet ramp (#0f0c29 → #302b63 → #24243e). This only
+       shows when no wallpaper loads, but a purple wash was the first thing that
+       made the page look like a template. */
+    --fallback-gradient: linear-gradient(135deg, #0e1015 0%, #171a21 50%, #101319 100%);
     --overlay-from: rgba(0, 0, 0, 0.4);
     --overlay-to: rgba(0, 0, 0, 0.6);
     --shadow-color: rgba(0, 0, 0, 0.3);
@@ -64,7 +96,7 @@
     --text-tertiary: rgba(0, 0, 0, 0.45);
     --border-subtle: rgba(0, 0, 0, 0.12);
     --border-focus: rgba(0, 0, 0, 0.35);
-    --fallback-gradient: linear-gradient(135deg, #f0f0f5 0%, #e8e8f0 50%, #f5f5fa 100%);
+    --fallback-gradient: linear-gradient(135deg, #f7f6f2 0%, #eeede8 50%, #faf9f6 100%);
     --overlay-from: rgba(255, 255, 255, 0.5);
     --overlay-to: rgba(255, 255, 255, 0.7);
     --shadow-color: rgba(0, 0, 0, 0.15);
@@ -73,12 +105,11 @@
   }
 
   body {
-    /* Inter covers Latin only (a 48 kB variable subset, self-hosted); Chinese
-       falls through to the platform CJK face instead of downloading Noto Sans SC,
-       which was a several-megabyte Google Fonts request for text this app cannot
-       subset because the user types it. */
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-      'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
+    /* MiSans first; a glyph outside the subset falls through to the platform CJK
+       face, which is what user-typed text gets. Same stack shape as the other
+       project so both sites read alike. */
+    font-family: 'MiSans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC',
       'Source Han Sans SC', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -87,6 +118,15 @@
     min-height: 100vh;
     overflow-x: hidden;
     color: var(--text-primary);
+  }
+
+  /* API paths, JSON samples and the generated trade post. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
   }
 
   /* 滚动条样式 */
@@ -123,7 +163,11 @@
     background: var(--glass-bg);
     border-color: var(--glass-border);
     box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.1);
-    transition: all 300ms ease-out;
+    /* Was `all 300ms`: that also tweened width/height/padding, so any layout
+       change became a 300 ms jitter. Only the properties that actually change on
+       interaction are named now. */
+    transition: background-color 200ms ease-out, border-color 200ms ease-out,
+      box-shadow 240ms ease-out, color 200ms ease-out;
     color: var(--text-primary);
   }
 
@@ -136,9 +180,15 @@
     box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.3);
   }
 
+  /* Hover lifts nothing. A 2px rise reads as "look, it moved" rather than "here
+     is the surface you are pointing at"; the shadow step alone says that. A press
+     gets a 0.995 scale, which is felt rather than seen. */
   .glass-card-hover:hover {
-    transform: translateY(-2px);
     box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15), 0 10px 10px -5px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+
+  .glass-card-hover:active {
+    transform: scale(0.995);
   }
 
   .light .glass-card-hover:hover {

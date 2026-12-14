@@ -73,7 +73,7 @@ export function ResultPanel({ result, inputs }: ResultPanelProps) {
           <div
             key={stat.label}
             className={cn(
-              'rounded-xl border border-white/10 bg-white/[0.04] p-3 transition-all',
+              'rounded-xl border border-white/10 bg-white/[0.04] p-3 transition-[background-color,border-color]',
               stat.label === '最终售价' ? 'col-span-2' : '',
               stat.highlight && 'ring-1 ring-amber-400/30 bg-amber-400/5',
             )}

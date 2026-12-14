@@ -150,7 +150,7 @@ export function ThemeToggle() {
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           'flex h-9 w-9 items-center justify-center rounded-lg border border-white/10',
-          'bg-white/[0.06] text-white/70 transition-all hover:bg-white/10 hover:text-white',
+          'bg-white/[0.06] text-white/70 transition-colors hover:bg-white/10 hover:text-white',
           'focus:outline-none focus:ring-2 focus:ring-blue-400/50'
         )}
         aria-label={`当前主题: ${currentOption.label}，点击切换`}

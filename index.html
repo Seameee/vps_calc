@@ -15,11 +15,11 @@
       base-uri 'self';
       form-action 'none';
     " />
-    <!-- Self-hosted Inter (Latin variable subset). No third-party font request:
-         the CSS is in the bundle and the font is same-origin. -->
+    <!-- Self-hosted MiSans, subset to the glyphs this app renders. Only the body
+         weight is preloaded; the medium face is fetched when bold text appears. -->
     <link
       rel="preload"
-      href="/fonts/inter-latin-wght.woff2"
+      href="/fonts/misans-regular.woff2"
       as="font"
       type="font/woff2"
       crossorigin

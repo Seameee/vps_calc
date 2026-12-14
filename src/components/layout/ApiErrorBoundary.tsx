@@ -79,7 +79,7 @@ export class ApiErrorBoundary extends Component<ApiErrorBoundaryProps, ApiErrorB
             className={cn(
               'inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-2.5',
               'bg-white/10 text-sm font-medium text-white/95',
-              'transition-all duration-200 hover:bg-white/20',
+              'transition-[background-color,border-color,color,box-shadow] duration-200 hover:bg-white/20',
             )}
           >
             <RefreshCw className="h-4 w-4" />
