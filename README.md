@@ -2,7 +2,7 @@
 
 > 一个精美的单页 Web 应用，用于精确计算 VPS 订阅的剩余价值，并生成标准化交易帖。
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
 ## 在线预览
 
@@ -167,7 +167,7 @@ vps_calc/
 
 ## 许可证
 
-本项目采用 [MITNC-1.0 许可证](LICENSE)（MIT + NO CLAUDE，仅排除 Anthropic）。
+本项目采用 [MITNC-1.1 许可证](LICENSE)（MIT + No Capture：按行为规则排除对公众限制科研、或把前沿模型仅提供给 VIP 小圈子的 AI 实验室，如 Anthropic）。
 
 ## 贡献
 
